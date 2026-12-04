@@ -11,6 +11,7 @@ Run `pnpm build && pnpm e2e` (and `COLOR_SCHEME=light pnpm e2e`), then look at e
 `e2e/.out/shots`. Read the changed components under `src/web`.
 
 Check:
+
 - Layout at 390px and 1280px: nothing clipped or overflowing, tap targets at least 40px, long names truncate.
 - Both themes readable; colors only from the tokens in `src/web/styles.css`.
 - Motion: only `transform`/`opacity`, under 350 ms, nothing animating layout properties, no infinite

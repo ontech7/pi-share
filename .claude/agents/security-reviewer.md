@@ -11,6 +11,7 @@ Start with `git diff develop...HEAD` (or the range you were given), then read th
 whatever they call. Read `README.md` → "Threat model" and `CLAUDE.md` → "Security invariants" first.
 
 Check at least:
+
 - Edge: can any request reach the disk, the database or another host? Are all ids validated before being
   forwarded? Is the client IP taken only from the configured proxy header? Rate limits still in place?
 - Broker: every route re-checks the link state, the ticket (link and visitor), the file state and the deny list.

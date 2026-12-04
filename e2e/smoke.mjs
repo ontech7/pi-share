@@ -392,16 +392,21 @@ try {
     panel.eval(
       `[...document.querySelectorAll('button[aria-pressed]')].find((b) => b.textContent === '${name}').click()`,
     );
-  await pick('Light');
-  const light = await theme();
+  const background = { light: 'rgb(245, 246, 248)', dark: 'rgb(10, 11, 15)' };
+  const other = scheme === 'dark' ? 'light' : 'dark';
+  await pick(other === 'light' ? 'Light' : 'Dark');
+  const forced = await theme();
   assert(
-    light.attr === 'light' && light.bg === 'rgb(245, 246, 248)',
-    `the light theme wins over a dark system ${JSON.stringify(light)}`,
+    forced.attr === other && forced.bg === background[other],
+    `the ${other} theme wins over a ${scheme} system ${JSON.stringify(forced)}`,
   );
-  await panel.shot('10-appearance-light');
+  await panel.shot(`10-appearance-${other}`);
   await pick('System');
   const system = await theme();
-  assert(system.attr === null && system.bg === 'rgb(10, 11, 15)', 'system goes back to following the device');
+  assert(
+    system.attr === null && system.bg === background[scheme],
+    `system goes back to following the device ${JSON.stringify(system)}`,
+  );
   await panel.shot('10-appearance-system-mobile', { width: 390, height: 844, mobile: true });
 
   await panel.click('Activity');

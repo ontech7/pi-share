@@ -5,6 +5,19 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.3] - 2026-12-04
+
+### Changed
+
+- Dependencies updated to their latest minor and patch releases, among them SQLite 3.54.1 (through better-sqlite3
+  13.2.0), Nodemailer 10.6.2 and the rate limiter.
+
+### Security
+
+- Fastify 5.12.8 fixes a crash of the server on streaming responses when a handler timeout is set
+  ([GHSA-3qgw-9275-xf8w](https://github.com/fastify/fastify/security/advisories/GHSA-3qgw-9275-xf8w)). pi-share
+  sets no handler timeout, so it was not exposed.
+
 ## [0.5.2] - 2026-11-18
 
 ### Fixed
@@ -120,7 +133,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Password, expiry, download limit and activity log per link.
 - Service switch; admin on the LAN, network-less edge behind a tunnel.
 
-[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.2...HEAD
+[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.3...HEAD
+[0.5.3]: https://github.com/ontech7/pi-share/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/ontech7/pi-share/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ontech7/pi-share/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/ontech7/pi-share/compare/v0.4.2...v0.5.0

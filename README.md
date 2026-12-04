@@ -34,6 +34,7 @@ Self-hosted on a Raspberry Pi or anything that runs Docker. No uploads, no third
 ## Why
 
 Some files should not travel through somebody else's cloud:
+
 - **Work files too big for chat.** A contract draft or a client export is over the chat app's size limit, and it is
   **confidential**: it should not sit in a third-party bucket for weeks after the call.
 - **A whole holiday folder for the family.** Gigabytes of photos and videos straight from your disk, **no
@@ -48,6 +49,7 @@ when**.
 ## Features
 
 **Share**
+
 - **Files and folders in place.** Pick them in the admin panel and get a link; nothing is copied. Recipients browse
   folders as a tree and download single files or everything as one zip.
 - **Gigabytes are fine.** Files stream from disk and are decrypted by a service worker straight into the
@@ -56,6 +58,7 @@ when**.
   the list of added, removed and changed files, or **follow** the disk like a shared folder.
 
 **Protect**
+
 - **End-to-end encryption.** The key lives only in the link's `#fragment`, which browsers never send to a server.
   The recipient's browser decrypts and verifies every byte; tunnels and CDNs see ciphertext only.
 - **Password, expiry and a limit on how many people may download**, with a lock after repeated wrong passwords.
@@ -66,6 +69,7 @@ when**.
   talks to the broker over a unix socket. The admin stays on your LAN or VPN.
 
 **Stay in control**
+
 - **Know what happened.** Opens, wrong passwords, downloads started, completed, interrupted and verified in the
   browser, each with time, IP, country, provider, browser, OS and language. Servers, clouds and VPN exits are
   marked as such. The provider comes from a public table kept on your disk: no address is looked up online.
@@ -139,6 +143,7 @@ to run.
 
 The updater is the only piece that runs as root, because it drives Docker: the admin never gets the Docker
 socket. The admin can only leave a version number in a folder, and the updater decides everything again by itself:
+
 - it reads nothing but that version (no symlinks, no special files, a few bytes at most) and echoes nothing back;
 - the version must be a published, non-prerelease release of this repository, newer than the running one;
 - the image must declare this repository and that version and runs pinned by digest; with the GitHub CLI and a
@@ -324,6 +329,7 @@ service switch, the provider lookup, notification channels) lives in the admin's
 
 Check the speed on the machine first: `curl --unix-socket /run/pi-share/edge/edge.sock …` serves gigabytes per
 minute, so the bottleneck is almost always the tunnel.
+
 - Keep `cloudflared` up to date and, if QUIC is slow on your connection, force HTTP/2 with
   `TUNNEL_TRANSPORT_PROTOCOL=http2` (or `--protocol http2`).
 - Cloudflare picks the data center by the recipient's network. Some ISPs route to a distant one now and then; the

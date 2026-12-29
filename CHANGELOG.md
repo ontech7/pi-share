@@ -142,7 +142,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Password, expiry, download limit and activity log per link.
 - Service switch; admin on the LAN, network-less edge behind a tunnel.
 
-[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.4...HEAD [0.5.4]: https://github.com/ontech7/pi-share/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/ontech7/pi-share/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/ontech7/pi-share/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ontech7/pi-share/compare/v0.5.0...v0.5.1

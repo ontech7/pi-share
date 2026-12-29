@@ -14,10 +14,10 @@ import {
   ShieldX,
   Unplug,
 } from 'lucide-react';
-import { type EventType, type EventView, IN_APP, type LinkItemView } from '../../../shared/api.ts';
+import type { EventType, EventView, LinkItemView } from '../../../shared/api.ts';
 import { countryFlag, formatBytes, formatDateTime } from '../../lib/format.ts';
 import { useI18n } from '../../lib/i18n-context.tsx';
-import { agentLabel, previewApp } from '../../lib/ua.ts';
+import { agentLabel, openedInApp, previewApp } from '../../lib/ua.ts';
 import { Badge } from '../../ui/Badge.tsx';
 
 const ICONS: Record<EventType, { icon: LucideIcon; tone: string }> = {
@@ -60,7 +60,7 @@ export function ActivityList({ events, items }: { events: EventView[]; items: Li
       {events.map((event) => {
         const { icon: Icon, tone } = ICONS[event.type] ?? { icon: CircleX, tone: 'text-muted' };
         const app = event.type === 'preview' ? previewApp(event.userAgent) : null;
-        const agent = app ? null : agentLabel(t, event.userAgent, event.detail);
+        const agent = app ? null : agentLabel(t, event);
         const title = app
           ? t('notify.preview', { app })
           : event.type === 'preview'
@@ -114,7 +114,7 @@ export function ActivityList({ events, items }: { events: EventView[]; items: Li
                   <span className="tabular">{formatBytes(event.bytes, lang)}</span>
                 )}
                 {event.detail &&
-                  event.detail !== IN_APP &&
+                  !openedInApp(event) &&
                   (event.type === 'refused' && event.detail in REFUSALS ? (
                     <span>{t(REFUSALS[event.detail as keyof typeof REFUSALS])}</span>
                   ) : (

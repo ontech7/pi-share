@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import { IN_APP, type LinkDetail, type NotificationSettings } from '../src/shared/api.ts';
+import type { LinkDetail, NotificationSettings } from '../src/shared/api.ts';
+import { IN_APP } from '../src/shared/events.ts';
 import { keyProof } from '../src/shared/wire.ts';
 import { startStack } from './stack.ts';
 

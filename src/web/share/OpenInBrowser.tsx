@@ -29,15 +29,17 @@ export function OpenInBrowser({ link, onContinue }: { link: LinkRef; onContinue:
           onFail={() => setByHand(true)}
         />
         {byHand && (
-          <div className="flex animate-enter flex-col gap-2" role="alert">
-            <p className="text-sm text-warn">{t('share.inAppByHand')}</p>
+          <div className="flex animate-enter flex-col gap-2">
+            <p className="text-sm text-warn" role="alert">
+              {t('share.inAppByHand')}
+            </p>
             <p className="select-all rounded-xl border border-line bg-surface-2 px-3 py-2 text-left font-mono text-xs break-all">
               {url}
             </p>
           </div>
         )}
         <p className="max-w-xs text-xs leading-relaxed text-muted">{t('share.inAppMenu')}</p>
-        <Button variant="ghost" size="sm" onClick={onContinue}>
+        <Button variant="ghost" onClick={onContinue}>
           {t('share.inAppContinue')}
         </Button>
       </div>

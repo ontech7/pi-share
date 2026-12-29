@@ -1,4 +1,5 @@
-import { IN_APP } from '../../shared/api.ts';
+import type { EventType } from '../../shared/api.ts';
+import { IN_APP } from '../../shared/events.ts';
 import type { Translate } from './i18n.ts';
 
 /** `inApp`: a WebView, the browser an Android app shows its links in. */
@@ -46,10 +47,14 @@ export function parseAgent(userAgent: string | null): Agent | null {
   return { browser, os, mobile: /Mobi|Android|iPhone/.test(userAgent), inApp: WEBVIEW.test(userAgent) };
 }
 
-/** Browser and system of an event. Apps may disguise their browser: then only the detail of the event tells. */
-export function agentLabel(t: Translate, userAgent: string | null, detail: string | null): string {
-  const agent = parseAgent(userAgent);
-  const browser = agent?.inApp || detail === IN_APP ? t('agent.inApp') : agent?.browser;
+type Visit = { type: EventType; userAgent?: string | null; detail?: string | null };
+
+export const openedInApp = ({ type, detail }: Visit) => type === 'open' && detail === IN_APP;
+
+/** Browser and system of an event. Apps may disguise their browser: then only what the page found out tells. */
+export function agentLabel(t: Translate, event: Visit): string {
+  const agent = parseAgent(event.userAgent ?? null);
+  const browser = agent?.inApp || openedInApp(event) ? t('agent.inApp') : agent?.browser;
   return [browser, agent?.os].filter(Boolean).join(' · ');
 }
 

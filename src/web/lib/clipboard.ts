@@ -1,5 +1,5 @@
 /** Copies text, also where the Clipboard API is missing (plain HTTP) or refused (browsers built into apps). */
-export async function copyText(value: string, near: Element): Promise<boolean> {
+export async function copyText(value: string, near: HTMLElement): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(value);
     return true;
@@ -13,6 +13,7 @@ export async function copyText(value: string, near: Element): Promise<boolean> {
     area.select();
     const copied = document.execCommand('copy');
     area.remove();
+    near.focus({ preventScroll: true });
     return copied;
   }
 }

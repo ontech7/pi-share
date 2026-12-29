@@ -14,8 +14,6 @@ export const eventTypes = [
   'refused',
 ] as const;
 export type EventType = (typeof eventTypes)[number];
-/** Detail of an `open` from the built-in browser of an app, where downloads fail. */
-export const IN_APP = 'in_app';
 
 export const changePolicies = ['pause', 'follow'] as const;
 export type ChangePolicy = (typeof changePolicies)[number];

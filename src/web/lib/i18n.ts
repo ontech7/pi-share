@@ -369,7 +369,7 @@ const en = {
   'share.inAppBody':
     'You are in the built-in browser of an app, such as Telegram, where downloads fail. Copy the link and paste it into Chrome or another browser.',
   'share.inAppCopy': 'Copy the link',
-  'share.inAppMenu': 'Use this button: "Open in browser" in the app menu leaves out part of the link.',
+  'share.inAppMenu': 'Do not use "Open in browser" in the app menu: it leaves out part of the link.',
   'share.inAppByHand': 'The app does not allow copying from here: select the link and copy it by hand.',
   'share.inAppContinue': 'Try here anyway',
   'share.memoryWarning':
@@ -755,7 +755,7 @@ const it: Record<MessageKey, string> = {
   'share.inAppBody':
     "Sei nel browser interno di un'app, per esempio Telegram, dove i download non riescono. Copia il link e incollalo in Chrome o in un altro browser.",
   'share.inAppCopy': 'Copia il link',
-  'share.inAppMenu': 'Usa questo pulsante: "Apri nel browser" nel menu dell\'app perde una parte del link.',
+  'share.inAppMenu': 'Non usare "Apri nel browser" nel menu dell\'app: perde una parte del link.',
   'share.inAppByHand': "L'app non permette di copiare da qui: seleziona il link e copialo a mano.",
   'share.inAppContinue': 'Prova qui lo stesso',
   'share.memoryWarning':

@@ -2,7 +2,8 @@ import { pipeline, type Readable } from 'node:stream';
 import Fastify, { type FastifyReply } from 'fastify';
 import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
-import { IN_APP, type ShareMeta } from '../shared/api.ts';
+import type { ShareMeta } from '../shared/api.ts';
+import { IN_APP } from '../shared/events.ts';
 import type { Entry } from './content.ts';
 import {
   downloadCounts,

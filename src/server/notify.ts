@@ -277,7 +277,7 @@ export class Notifier {
     const details = [
       country,
       provider && `${provider.name}${provider.hosting ? ` (${t('provider.hosting')})` : ''}`,
-      event.type !== 'preview' && agentLabel(t, event.userAgent ?? null, event.detail ?? null),
+      event.type !== 'preview' && agentLabel(t, event),
     ].filter(Boolean);
     const tags = {
       opens: ['eyes'],

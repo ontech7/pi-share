@@ -21,7 +21,7 @@ import { Logo } from '../ui/Logo.tsx';
 import { Spinner } from '../ui/Spinner.tsx';
 import { useDownloads } from './downloads.ts';
 import { FileRow } from './FileRow.tsx';
-import { isInApp } from './inApp.ts';
+import { detectInApp, inTime } from './inApp.ts';
 import { type Grant, type LinkRef, openLink, readLink, unlockLink, verifierFor } from './link.ts';
 import { OpenInBrowser } from './OpenInBrowser.tsx';
 import { Tree } from './Tree.tsx';
@@ -61,11 +61,11 @@ export function App() {
 
   useEffect(() => {
     if (!link || view.name !== 'loading') return;
-    isInApp()
-      .then((inApp) => {
-        setStuckInApp(inApp);
-        return openLink(link, inApp);
-      })
+    const detected = detectInApp();
+    // Also when the answer comes after the files are already on screen.
+    detected.then(setStuckInApp);
+    inTime(detected)
+      .then((inApp) => openLink(link, inApp))
       .then((result) => {
         if (result.kind === 'granted') setView({ name: 'files', grant: result.grant });
         else if (result.kind === 'password') setView({ name: 'password' });

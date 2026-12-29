@@ -5,6 +5,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-29
+
 ### Fixed
 
 - Links opened in the built-in browser of an Android app, such as Telegram's, no longer offer a download that always

@@ -11,7 +11,7 @@ import {
 } from '../shared/api.ts';
 import { countryFlag } from '../web/lib/format.ts';
 import { type Lang, translator } from '../web/lib/i18n.ts';
-import { parseAgent, previewApp } from '../web/lib/ua.ts';
+import { agentLabel, previewApp } from '../web/lib/ua.ts';
 import type { Vault } from './crypto.ts';
 import { RemoteFailure, remoteError } from './remote.ts';
 import type { Settings } from './settings.ts';
@@ -265,7 +265,6 @@ export class Notifier {
   private compose(lang: Lang, label: string, kind: NotificationKind, event: NewEvent): Message {
     const t = translator(lang);
     const provider = this.deps.providerOf(event.ip ?? null);
-    const agent = event.type === 'preview' ? null : parseAgent(event.userAgent ?? null);
     const what =
       event.type === 'refused'
         ? t(event.detail === 'network' ? 'notify.refusedNetwork' : 'notify.refusedExhausted')
@@ -278,7 +277,7 @@ export class Notifier {
     const details = [
       country,
       provider && `${provider.name}${provider.hosting ? ` (${t('provider.hosting')})` : ''}`,
-      agent && [agent.browser, agent.os].filter(Boolean).join(' · '),
+      event.type !== 'preview' && agentLabel(t, event),
     ].filter(Boolean);
     const tags = {
       opens: ['eyes'],

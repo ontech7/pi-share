@@ -85,65 +85,72 @@ const setupCode = /setup code ([A-Z0-9-]+)/.exec(admin.output())?.[1];
 start('src/server/bin/edge.ts');
 await until(async () => (await fetch('http://127.0.0.1:18787/').catch(() => null))?.status === 404, 'edge start');
 
-const chrome = spawn(
-  chromePath,
-  [
-    '--headless=new',
-    '--remote-debugging-port=9334',
-    `--user-data-dir=${path.join(work, 'profile')}`,
-    '--no-first-run',
-    '--lang=en-US',
-    '--window-size=1280,900',
-    // CI runners (Ubuntu 24.04) forbid the user namespaces Chrome's sandbox needs; the page under test is our own.
-    ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
-  ],
-  { stdio: 'ignore', env: { ...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en' } },
-);
-processes.push(chrome);
+const connections = [];
 
-let version;
-await until(async () => {
-  version = await fetch('http://127.0.0.1:9334/json/version')
-    .then((r) => r.json())
-    .catch(() => null);
-  return !!version;
-}, 'chrome start');
+/** A headless Chrome of its own, driven over the DevTools protocol. */
+async function launch(name, port, args = []) {
+  const chrome = spawn(
+    chromePath,
+    [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      `--user-data-dir=${path.join(work, name)}`,
+      '--no-first-run',
+      '--lang=en-US',
+      '--window-size=1280,900',
+      // CI runners (Ubuntu 24.04) forbid the user namespaces Chrome's sandbox needs; the page under test is our own.
+      ...(process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : []),
+      ...args,
+    ],
+    { stdio: 'ignore', env: { ...process.env, LANG: 'en_US.UTF-8', LANGUAGE: 'en' } },
+  );
+  processes.push(chrome);
 
-const ws = new WebSocket(version.webSocketDebuggerUrl);
-await new Promise((resolve) => ws.addEventListener('open', resolve));
-let nextId = 1;
-const pending = new Map();
-const listeners = [];
-ws.addEventListener('message', (event) => {
-  const message = JSON.parse(event.data);
-  if (message.id && pending.has(message.id)) {
-    const { resolve, reject } = pending.get(message.id);
-    pending.delete(message.id);
-    if (message.error) reject(new Error(JSON.stringify(message.error)));
-    else resolve(message.result);
-  } else for (const listener of listeners) listener(message);
-});
-const send = (method, params = {}, sessionId) =>
-  new Promise((resolve, reject) => {
-    const id = nextId++;
-    pending.set(id, { resolve, reject });
-    ws.send(JSON.stringify({ id, method, params, sessionId }));
+  let version;
+  await until(async () => {
+    version = await fetch(`http://127.0.0.1:${port}/json/version`)
+      .then((r) => r.json())
+      .catch(() => null);
+    return !!version;
+  }, `${name} start`);
+
+  const ws = new WebSocket(version.webSocketDebuggerUrl);
+  await new Promise((resolve) => ws.addEventListener('open', resolve));
+  connections.push(ws);
+  let nextId = 1;
+  const pending = new Map();
+  const listeners = [];
+  ws.addEventListener('message', (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      const { resolve, reject } = pending.get(message.id);
+      pending.delete(message.id);
+      if (message.error) reject(new Error(JSON.stringify(message.error)));
+      else resolve(message.result);
+    } else for (const listener of listeners) listener(message);
   });
+  const send = (method, params = {}, sessionId) =>
+    new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      ws.send(JSON.stringify({ id, method, params, sessionId }));
+    });
+  return { send, listeners, userAgent: version['User-Agent'] };
+}
+
+const main = await launch('profile', 9334);
+const { send } = main;
 
 const pages = [];
 
-async function openPage(url, browserContextId) {
+async function openPage(url, browserContextId, { send, listeners, userAgent } = main) {
   const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   await send('Page.enable', {}, sessionId);
   await send('Runtime.enable', {}, sessionId);
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: scheme }] }, sessionId);
   await send('Emulation.setLocaleOverride', { locale: 'en-US' }, sessionId);
-  await send(
-    'Emulation.setUserAgentOverride',
-    { userAgent: version['User-Agent'], acceptLanguage: 'en-US,en' },
-    sessionId,
-  );
+  await send('Emulation.setUserAgentOverride', { userAgent, acceptLanguage: 'en-US,en' }, sessionId);
   const page = {
     errors: [],
     async go(target) {
@@ -369,6 +376,60 @@ try {
   await panel.text('from a network the link does not allow');
   await panel.shot('15-network-activity');
 
+  console.log('built-in browser of an app');
+  // Telegram for Android: its page passes for Chrome, its service worker still says it is a WebView.
+  const android = (device, chrome) =>
+    `Mozilla/5.0 (Linux; Android 15; ${device}) AppleWebKit/537.36 (KHTML, like Gecko) ${chrome} Mobile Safari/537.36`;
+  const telegram = await launch('telegram', 9335, [
+    `--user-agent=${android('Pixel 9 Build/AP4A.250105.002; wv', 'Version/4.0 Chrome/159.0.0.0')}`,
+  ]);
+  telegram.userAgent = android('K', 'Chrome/159.0.0.0');
+  const locked = await panel.eval(`fetch('/api/links', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-pi-share': '1' },
+    body: JSON.stringify({ paths: ['Work/notes.txt'], label: 'From a chat', password: 'from a chat' }),
+  }).then((r) => r.json())`);
+  const inApp = await openPage(locked.url, undefined, telegram);
+  await inApp.text('Open this link in Chrome', 20_000);
+  assert(
+    !(await inApp.eval(`document.body.innerText.includes('This link is protected')`)),
+    'the built-in browser of an app is sent to a real one, before any password',
+  );
+  await inApp.shot('19-in-app');
+  await inApp.shot('19-in-app-mobile', { width: 390, height: 844, mobile: true });
+  await inApp.eval(`(() => {
+    navigator.clipboard.writeText = () => Promise.reject(new DOMException('denied', 'NotAllowedError'));
+    window.copied = null;
+    document.execCommand = () => { window.copied = document.activeElement.value; return true; };
+  })()`);
+  await inApp.click('Copy the link');
+  assert((await inApp.eval('window.copied')) === locked.url, 'the copied link is whole, key included');
+  await inApp.text('Copied');
+  await sleep(1_800);
+  await inApp.eval(`(() => { document.execCommand = () => false; })()`);
+  await inApp.click('Copy the link');
+  await inApp.text(locked.url);
+  assert(true, 'an app that forbids copying gets the link to select');
+  await inApp.shot('19-in-app-by-hand-mobile', { width: 390, height: 844, mobile: true });
+  await inApp.click('Try here anyway');
+  await inApp.text('This link is protected');
+  assert(
+    !(await inApp.eval(`location.href`)).includes('#') && inApp.errors.length === 0,
+    `built-in browser page without errors nor key in its address ${inApp.errors.join(' | ')}`,
+  );
+  await panel.go(`${ADMIN}/links/${locked.id}`);
+  await panel.text("App's built-in browser · Android");
+  assert(!(await panel.eval(`document.body.innerText.includes('in_app')`)), 'the activity names it in plain words');
+  await panel.shot('20-in-app-activity');
+
+  // The same phone in the real Chrome, whose worker has nothing to confess.
+  const phone = await openPage(locked.url, (await send('Target.createBrowserContext')).browserContextId, {
+    ...main,
+    userAgent: telegram.userAgent,
+  });
+  await phone.text('This link is protected', 20_000);
+  assert(true, 'a real browser on Android goes straight to the link');
+
   console.log('settings');
   await panel.go(`${ADMIN}/settings`);
   await panel.text('Public page on');
@@ -467,7 +528,7 @@ try {
   for (const page of pages) await page.shot('failure').catch(() => undefined);
   process.exitCode = 1;
 } finally {
-  ws.close();
+  for (const ws of connections) ws.close();
   await Promise.all(
     processes.map((child) => {
       if (child.exitCode !== null) return undefined;

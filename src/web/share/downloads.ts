@@ -71,9 +71,9 @@ export function useDownloads(link: LinkRef, ticket: string | null, refreshTicket
   useEffect(() => {
     if (!('serviceWorker' in navigator)) return;
     const onMessage = (event: MessageEvent<FromWorker>) => {
-      const key = tokens.current.get(event.data.token);
-      if (!key) return;
       const message = event.data;
+      const key = message.type === 'agent' ? undefined : tokens.current.get(message.token);
+      if (!key) return;
       if (message.type === 'progress') set(key, { status: 'running', loaded: message.loaded, total: message.total });
       if (message.type === 'done') set(key, { status: 'done' });
       if (message.type === 'error') set(key, { status: 'error', reason: message.reason });

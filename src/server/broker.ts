@@ -3,6 +3,7 @@ import Fastify, { type FastifyReply } from 'fastify';
 import { serializerCompiler, validatorCompiler, type ZodTypeProvider } from 'fastify-type-provider-zod';
 import { z } from 'zod';
 import type { ShareMeta } from '../shared/api.ts';
+import { IN_APP } from '../shared/events.ts';
 import type { Entry } from './content.ts';
 import {
   downloadCounts,
@@ -206,14 +207,18 @@ export function buildBroker({ shares, settings, storage, vault, secret }: Broker
     return reply.code(204).send();
   });
 
-  app.post('/links/:id/open', { schema: { params: linkParams, body: z.object({ proof }) } }, async (request, reply) => {
-    const visit = visitOf(request.headers);
-    const allowed = authorize(request.params.id, request.body.proof, visit);
-    if (!allowed.ok) return unavailable(reply, allowed.reason);
-    shares.record(request.params.id, { ...visit, type: 'open' });
-    if (allowed.servable.link.passwordHash) return { passwordRequired: true };
-    return grant(allowed.servable, allowed.visitor);
-  });
+  app.post(
+    '/links/:id/open',
+    { schema: { params: linkParams, body: z.object({ proof, inApp: z.boolean().optional() }) } },
+    async (request, reply) => {
+      const visit = visitOf(request.headers);
+      const allowed = authorize(request.params.id, request.body.proof, visit);
+      if (!allowed.ok) return unavailable(reply, allowed.reason);
+      shares.record(request.params.id, { ...visit, type: 'open', detail: request.body.inApp ? IN_APP : null });
+      if (allowed.servable.link.passwordHash) return { passwordRequired: true };
+      return grant(allowed.servable, allowed.visitor);
+    },
+  );
 
   app.post(
     '/links/:id/unlock',

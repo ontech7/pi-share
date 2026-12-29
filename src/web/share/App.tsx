@@ -21,7 +21,9 @@ import { Logo } from '../ui/Logo.tsx';
 import { Spinner } from '../ui/Spinner.tsx';
 import { useDownloads } from './downloads.ts';
 import { FileRow } from './FileRow.tsx';
+import { detectInApp, inTime } from './inApp.ts';
 import { type Grant, type LinkRef, openLink, readLink, unlockLink, verifierFor } from './link.ts';
+import { OpenInBrowser } from './OpenInBrowser.tsx';
 import { Tree } from './Tree.tsx';
 
 type View =
@@ -54,11 +56,16 @@ export function App() {
           ? { name: 'no-key' }
           : { name: 'loading' },
   );
+  const [stuckInApp, setStuckInApp] = useState(false);
   const link = typeof parsed === 'object' && parsed ? parsed : null;
 
   useEffect(() => {
     if (!link || view.name !== 'loading') return;
-    openLink(link)
+    const detected = detectInApp();
+    // Also when the answer comes after the files are already on screen.
+    detected.then(setStuckInApp);
+    inTime(detected)
+      .then((inApp) => openLink(link, inApp))
       .then((result) => {
         if (result.kind === 'granted') setView({ name: 'files', grant: result.grant });
         else if (result.kind === 'password') setView({ name: 'password' });
@@ -67,6 +74,8 @@ export function App() {
       })
       .catch(() => setView({ name: 'unavailable' }));
   }, [link, view.name]);
+
+  const openElsewhere = stuckInApp && (view.name === 'password' || view.name === 'files');
 
   return (
     <main className="relative flex min-h-dvh flex-col items-center overflow-hidden px-4 pt-12 pb-10 sm:pt-20">
@@ -88,14 +97,15 @@ export function App() {
           {view.name === 'no-key' && <Notice icon={<LinkIcon />} title="share.noKeyTitle" body="share.noKeyBody" />}
           {view.name === 'unavailable' && <Unavailable reason={view.reason} />}
           {view.name === 'busy' && <Notice icon={<CircleSlash />} title="share.tooManyRequests" body="share.busy" />}
-          {view.name === 'password' && link && (
+          {openElsewhere && link && <OpenInBrowser link={link} onContinue={() => setStuckInApp(false)} />}
+          {view.name === 'password' && !openElsewhere && link && (
             <PasswordForm
               link={link}
               onGranted={(grant) => setView({ name: 'files', grant })}
               onUnavailable={(reason) => setView({ name: 'unavailable', reason })}
             />
           )}
-          {view.name === 'files' && link && <Files link={link} initial={view.grant} />}
+          {view.name === 'files' && !openElsewhere && link && <Files link={link} initial={view.grant} />}
         </div>
         <Footer />
       </div>

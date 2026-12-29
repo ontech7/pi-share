@@ -1,4 +1,10 @@
-export type Agent = { browser: string; os: string; mobile: boolean };
+import { IN_APP } from '../../shared/api.ts';
+import type { Translate } from './i18n.ts';
+
+/** `inApp`: a WebView, the browser an Android app shows its links in. */
+export type Agent = { browser: string; os: string; mobile: boolean; inApp: boolean };
+
+const WEBVIEW = /; wv\)/;
 
 const BROWSERS: [RegExp, string][] = [
   [/Edg(?:e|A|iOS)?\/(\d+)/, 'Edge'],
@@ -25,7 +31,7 @@ export function parseAgent(userAgent: string | null): Agent | null {
   if (BOTS.test(userAgent)) {
     // Whatever the visitor sends shows up in notifications: only a short plain name is kept.
     const name = /([\w-]*bot[\w-]*)/i.exec(userAgent)?.[1] ?? userAgent.split(/[ /]/)[0] ?? '';
-    return { browser: /^[\w.-]{1,40}$/.test(name) ? name : 'Bot', os: '', mobile: false };
+    return { browser: /^[\w.-]{1,40}$/.test(name) ? name : 'Bot', os: '', mobile: false, inApp: false };
   }
   let browser = 'Browser';
   for (const [pattern, name] of BROWSERS) {
@@ -37,7 +43,24 @@ export function parseAgent(userAgent: string | null): Agent | null {
     }
   }
   const os = SYSTEMS.find(([pattern]) => pattern.test(userAgent))?.[1] ?? '';
-  return { browser, os, mobile: /Mobi|Android|iPhone/.test(userAgent) };
+  return { browser, os, mobile: /Mobi|Android|iPhone/.test(userAgent), inApp: WEBVIEW.test(userAgent) };
+}
+
+/** Browser and system of an event. Apps may disguise their browser: then only the detail of the event tells. */
+export function agentLabel(t: Translate, userAgent: string | null, detail: string | null): string {
+  const agent = parseAgent(userAgent);
+  const browser = agent?.inApp || detail === IN_APP ? t('agent.inApp') : agent?.browser;
+  return [browser, agent?.os].filter(Boolean).join(' · ');
+}
+
+/**
+ * Whether a page is in the built-in browser of an Android app, from its own user agent and client hint brands.
+ * 'ask': apps like Telegram pass it off as Chrome, but not its service worker, so that one has to be asked.
+ */
+export function inAppHint(userAgent: string, brands: string[]): 'yes' | 'no' | 'ask' {
+  if (WEBVIEW.test(userAgent) || brands.includes('Android WebView')) return 'yes';
+  if (!/Android.*Chrome\//.test(userAgent) || brands.includes('Google Chrome')) return 'no';
+  return 'ask';
 }
 
 /** Order matters: iMessage announces itself as Facebook and Twitter at once, Teams as Skype. */

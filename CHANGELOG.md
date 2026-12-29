@@ -5,6 +5,13 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Links opened in the built-in browser of an Android app, such as Telegram's, no longer offer a download that always
+  stops as it starts: the page says to open the link in Chrome and copies it whole, key included. The activity and the
+  notifications call it an app's built-in browser instead of Chrome, which made it look like a bad connection.
+- Copy buttons also work where the browser offers no clipboard access, such as the admin over plain HTTP.
+
 ## [0.5.3] - 2026-12-04
 
 ### Changed

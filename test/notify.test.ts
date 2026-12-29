@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
-import type { LinkDetail, NotificationSettings } from '../src/shared/api.ts';
+import { IN_APP, type LinkDetail, type NotificationSettings } from '../src/shared/api.ts';
 import { keyProof } from '../src/shared/wire.ts';
 import { startStack } from './stack.ts';
 
@@ -255,6 +255,17 @@ describe('notifications about links', () => {
     const [tor, unknown] = messages().map((m) => m.message.split('\n')[1] ?? '');
     expect(tor).toMatch(/^Tor/);
     expect(unknown).not.toMatch(/XX|^ /);
+  });
+
+  it("say when a link is opened in an app's built-in browser, and keep it in the activity", async () => {
+    const link = await create();
+    const visitor = await stack.visit(link.id, '198.51.100.63');
+    expect((await stack.open(visitor, link, { inApp: true })).statusCode).toBe(200);
+    expect((await stack.open(visitor, link, { inApp: 'a text of the visitor' })).statusCode).toBe(400);
+    await settle();
+    expect(messages()[0]?.message).toContain("App's built-in browser");
+    const detail = (await stack.adminCall('GET', `/api/links/${link.id}`)).body as LinkDetail;
+    expect(detail.events.filter((event) => event.type === 'open').map((event) => event.detail)).toEqual([IN_APP]);
   });
 
   it('name the chat app a link was pasted into', async () => {

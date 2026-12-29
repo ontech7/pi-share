@@ -325,6 +325,15 @@ service switch, the provider lookup, notification channels) lives in the admin's
 ## Troubleshooting
 
 <details>
+<summary><strong>Downloads from a phone stop as soon as they start</strong></summary>
+
+The link was probably opened in the built-in browser of an app: Telegram for Android does it by default. Those browsers
+hand a download over to the app, which cannot fetch what only the page can decrypt. The page recognises them and asks to
+copy the link into Chrome or another browser; the activity shows **App's built-in browser**.
+
+</details>
+
+<details>
 <summary><strong>Downloads through the tunnel are slow</strong></summary>
 
 Check the speed on the machine first: `curl --unix-socket /run/pi-share/edge/edge.sock …` serves gigabytes per

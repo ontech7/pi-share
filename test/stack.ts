@@ -164,9 +164,9 @@ export async function startStack(
     return { id: base.split('/d/')[1] as string, key: fromBase64Url(fragment) };
   };
 
-  const open = async (visitor: Visitor, link: LinkDetail) => {
+  const open = async (visitor: Visitor, link: LinkDetail, extra: Record<string, unknown> = {}) => {
     const { id, key } = keyOf(link);
-    return call(visitor, 'POST', `/api/links/${id}/open`, { proof: await keyProof(key, id) });
+    return call(visitor, 'POST', `/api/links/${id}/open`, { proof: await keyProof(key, id), ...extra });
   };
 
   const unlock = async (visitor: Visitor, link: LinkDetail, password?: string) => {

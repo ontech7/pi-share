@@ -1,5 +1,5 @@
 import type { RefusalReason, ShareMeta } from '../../shared/api.ts';
-import { fromBase64Url, keyProof, openMeta, passwordVerifier, type Sealed } from '../../shared/wire.ts';
+import { fromBase64Url, keyProof, openMeta, passwordVerifier, type Sealed, toBase64Url } from '../../shared/wire.ts';
 
 export type LinkRef = { id: string; key: Uint8Array<ArrayBuffer> };
 export type Grant = { meta: ShareMeta; ticket: string };
@@ -29,6 +29,9 @@ export function readLink(location: Location): LinkRef | 'no-key' | null {
   }
 }
 
+/** The whole link again, key included, for the recipient to carry to another browser. */
+export const linkUrl = (link: LinkRef) => `${location.origin}/d/${link.id}#${toBase64Url(link.key)}`;
+
 async function post(path: string, body?: unknown) {
   return fetch(path, {
     method: 'POST',
@@ -51,8 +54,9 @@ async function toGrant(link: LinkRef, response: Response): Promise<OpenResult> {
   return { kind: 'granted', grant: { meta, ticket: data.ticket } };
 }
 
-export async function openLink(link: LinkRef): Promise<OpenResult> {
-  return toGrant(link, await post(`/api/links/${link.id}/open`, { proof: await keyProof(link.key, link.id) }));
+export async function openLink(link: LinkRef, inApp: boolean): Promise<OpenResult> {
+  const proof = await keyProof(link.key, link.id);
+  return toGrant(link, await post(`/api/links/${link.id}/open`, { proof, inApp }));
 }
 
 /** Without a verifier this only renews the ticket of a link that has no password. */

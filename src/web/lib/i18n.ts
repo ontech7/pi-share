@@ -171,6 +171,7 @@ const en = {
   'event.bot': 'Fetched by a bot or a script',
   'notify.refusedNetwork': 'Someone with the link tried from a network it does not allow',
   'notify.refusedExhausted': 'Someone new tried to download after the limit was reached',
+  'agent.inApp': "App's built-in browser",
   'provider.hosting': 'server or VPN',
 
   'settings.title': 'Settings',
@@ -364,6 +365,13 @@ const en = {
   'share.noKeyBody': 'The part after the # is missing. Copy the whole link again.',
   'share.unsupportedTitle': 'Browser not supported',
   'share.unsupportedBody': 'Open the link with a recent Chrome, Edge, Firefox or Safari.',
+  'share.inAppTitle': 'Open this link in Chrome',
+  'share.inAppBody':
+    'You are in the built-in browser of an app, such as Telegram, where downloads fail. Copy the link and paste it into Chrome or another browser.',
+  'share.inAppCopy': 'Copy the link',
+  'share.inAppMenu': 'Use this button: "Open in browser" in the app menu leaves out part of the link.',
+  'share.inAppByHand': 'The app does not allow copying from here: select the link and copy it by hand.',
+  'share.inAppContinue': 'Try here anyway',
   'share.memoryWarning':
     'This browser keeps the file in memory while decrypting: for very large files prefer Chrome, Edge or Firefox.',
   'share.tooManyRequests': 'Too many attempts, wait a few minutes',
@@ -546,6 +554,7 @@ const it: Record<MessageKey, string> = {
   'event.bot': 'Letto da un bot o da uno script',
   'notify.refusedNetwork': 'Qualcuno con il link ha provato da una rete non ammessa',
   'notify.refusedExhausted': 'Qualcuno di nuovo ha provato a scaricare dopo che il limite era stato raggiunto',
+  'agent.inApp': "Browser interno di un'app",
   'provider.hosting': 'server o VPN',
 
   'settings.title': 'Impostazioni',
@@ -742,6 +751,13 @@ const it: Record<MessageKey, string> = {
   'share.noKeyBody': 'Manca la parte dopo il #. Copia di nuovo il link per intero.',
   'share.unsupportedTitle': 'Browser non supportato',
   'share.unsupportedBody': 'Apri il link con una versione recente di Chrome, Edge, Firefox o Safari.',
+  'share.inAppTitle': 'Apri questo link in Chrome',
+  'share.inAppBody':
+    "Sei nel browser interno di un'app, per esempio Telegram, dove i download non riescono. Copia il link e incollalo in Chrome o in un altro browser.",
+  'share.inAppCopy': 'Copia il link',
+  'share.inAppMenu': 'Usa questo pulsante: "Apri nel browser" nel menu dell\'app perde una parte del link.',
+  'share.inAppByHand': "L'app non permette di copiare da qui: seleziona il link e copialo a mano.",
+  'share.inAppContinue': 'Prova qui lo stesso',
   'share.memoryWarning':
     'Questo browser tiene il file in memoria mentre lo decifra: per file molto grandi meglio Chrome, Edge o Firefox.',
   'share.tooManyRequests': 'Troppi tentativi, aspetta qualche minuto',

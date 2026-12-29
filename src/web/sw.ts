@@ -27,6 +27,11 @@ function isValidJob(job: DownloadJob | undefined): job is DownloadJob {
 self.addEventListener('message', (event) => {
   if (event.origin && event.origin !== self.location.origin) return;
   const message = event.data as ToWorker;
+  if (message?.type === 'who') {
+    const reply: FromWorker = { type: 'agent', userAgent: self.navigator.userAgent };
+    (event.source as Client | null)?.postMessage(reply);
+    return;
+  }
   if (message?.type !== 'prepare' || !isValidJob(message.job)) return;
   const client = event.source as Client | null;
   jobs.set(message.job.token, { job: message.job, clientId: client?.id ?? null });

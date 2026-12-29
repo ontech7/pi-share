@@ -10,10 +10,11 @@ export type DownloadJob = {
   name: string;
 };
 
-export type ToWorker = { type: 'prepare'; job: DownloadJob } | { type: 'ping' };
+export type ToWorker = { type: 'prepare'; job: DownloadJob } | { type: 'ping' } | { type: 'who' };
 
 export type FromWorker =
   | { type: 'ready'; token: string }
+  | { type: 'agent'; userAgent: string }
   | { type: 'progress'; token: string; loaded: number; total: number }
   | { type: 'done'; token: string }
   | { type: 'error'; token: string; reason: string; status?: number };

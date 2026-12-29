@@ -5,6 +5,15 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.5.4] - 2026-12-29
+
+### Fixed
+
+- Links opened in the built-in browser of an Android app, such as Telegram's, no longer offer a download that always
+  stops as it starts: the page says to open the link in Chrome and copies it whole, key included. The activity and the
+  notifications say when a page was opened there, instead of naming Chrome as if the connection were to blame.
+- Copy buttons also work where the browser offers no clipboard access, such as the admin over plain HTTP.
+
 ## [0.5.3] - 2026-12-04
 
 ### Changed
@@ -133,7 +142,8 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - Password, expiry, download limit and activity log per link.
 - Service switch; admin on the LAN, network-less edge behind a tunnel.
 
-[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.3...HEAD
+[Unreleased]: https://github.com/ontech7/pi-share/compare/v0.5.4...HEAD
+[0.5.4]: https://github.com/ontech7/pi-share/compare/v0.5.3...v0.5.4
 [0.5.3]: https://github.com/ontech7/pi-share/compare/v0.5.2...v0.5.3
 [0.5.2]: https://github.com/ontech7/pi-share/compare/v0.5.1...v0.5.2
 [0.5.1]: https://github.com/ontech7/pi-share/compare/v0.5.0...v0.5.1

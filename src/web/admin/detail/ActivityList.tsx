@@ -17,7 +17,7 @@ import {
 import type { EventType, EventView, LinkItemView } from '../../../shared/api.ts';
 import { countryFlag, formatBytes, formatDateTime } from '../../lib/format.ts';
 import { useI18n } from '../../lib/i18n-context.tsx';
-import { parseAgent, previewApp } from '../../lib/ua.ts';
+import { agentLabel, openedInApp, previewApp } from '../../lib/ua.ts';
 import { Badge } from '../../ui/Badge.tsx';
 
 const ICONS: Record<EventType, { icon: LucideIcon; tone: string }> = {
@@ -60,7 +60,7 @@ export function ActivityList({ events, items }: { events: EventView[]; items: Li
       {events.map((event) => {
         const { icon: Icon, tone } = ICONS[event.type] ?? { icon: CircleX, tone: 'text-muted' };
         const app = event.type === 'preview' ? previewApp(event.userAgent) : null;
-        const agent = app ? null : parseAgent(event.userAgent);
+        const agent = app ? null : agentLabel(t, event);
         const title = app
           ? t('notify.preview', { app })
           : event.type === 'preview'
@@ -108,12 +108,13 @@ export function ActivityList({ events, items }: { events: EventView[]; items: Li
                     {event.provider.hosting && <Badge tone="warn">{t('provider.hosting')}</Badge>}
                   </span>
                 )}
-                {agent && <span>{[agent.browser, agent.os].filter(Boolean).join(' · ')}</span>}
+                {agent && <span>{agent}</span>}
                 {language && <span>{language}</span>}
                 {event.bytes !== null && event.type !== 'download_started' && (
                   <span className="tabular">{formatBytes(event.bytes, lang)}</span>
                 )}
                 {event.detail &&
+                  !openedInApp(event) &&
                   (event.type === 'refused' && event.detail in REFUSALS ? (
                     <span>{t(REFUSALS[event.detail as keyof typeof REFUSALS])}</span>
                   ) : (
